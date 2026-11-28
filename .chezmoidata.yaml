@@ -67,7 +67,7 @@ tf2:
 # Deadlock (run_onchange_after_install-deadlock). Sqooky/OptimizationLock is pinned so that a chezmoi run is reproducible; changing the commit, preset, addon list, or video overrides is what makes chezmoi reapply them.
 deadlock:
   commit: "c636bda3de1bfa5c06faa7a12f03d30aebd59401"
-  preset: "Sqooky's .gi/gameinfo.gi"
+  preset: "kaizuchanerus minimum spec/gameinfo.gi"
   addons:
     pak97_dir.vpk: "Performance Improving Mods/Blur Disabler/pak97_dir.vpk"
   video:
