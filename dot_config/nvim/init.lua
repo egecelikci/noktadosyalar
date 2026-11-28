@@ -489,6 +489,17 @@ do
   ---@diagnostic disable-next-line: duplicate-set-field
   statusline.section_location = function() return '%2l:%-2v' end
 
+  -- Floating column-based file explorer; falls back to cwd on unnamed or unsaved buffers.
+  local files = require 'mini.files'
+  files.setup()
+  vim.keymap.set('n', '<leader>e', function()
+    if not files.close() then
+      local buf_name = vim.api.nvim_buf_get_name(0)
+      local path = vim.uv.fs_stat(buf_name) and buf_name or vim.fn.getcwd()
+      files.open(path, true)
+    end
+  end, { desc = 'Toggle file [E]xplorer' })
+
   -- ... and there is more!
   --  Check out: https://github.com/nvim-mini/mini.nvim
 end
