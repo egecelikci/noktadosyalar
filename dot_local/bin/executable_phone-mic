@@ -9,7 +9,8 @@
 #
 # `--audio-buffer=` on the command line is the knob if voice chat feels delayed.
 
-set -l sink phone-mic
+set -l source phone-mic
+set -l sink phone-mic-sink
 set -l prev_sink (pactl get-default-sink)
 set -l prev_source (pactl get-default-source)
 set -g created
@@ -38,15 +39,15 @@ for id in (pactl list short modules | awk '/sink_name=phone-mic|source_name=phon
     pactl unload-module $id
 end
 
+# Keep the sink name distinct from the source name: WirePlumber resolves default.audio.source by node.name alone, so a shared name picks the sink's monitor and pipewire-pulse then marks default recordings with stream.capture.sink=true (routing them to the default speakers).
 set -a created (pactl load-module module-null-sink "sink_name=$sink" "sink_properties=device.description=$sink")
-set -a created (pactl load-module module-remap-source "master=$sink.monitor" "source_name=$sink" "source_properties=device.description=$sink")
+set -a created (pactl load-module module-remap-source "master=$sink.monitor" "source_name=$source" "source_properties=device.description=$source")
 
 # The new sink is virtual, but WirePlumber has made one the default output before now, and the game's sound belongs on the speakers.
 pactl set-default-sink $prev_sink >/dev/null
 
 # "The default microphone" is what a game reads when it opens its voice chat, so it points at the phone while this runs.
-# Best effort: WirePlumber prefers the null sink's monitor here (same audio, so harmless); an app that filters monitors out of its device list still sees `phone-mic` and can be pointed at it.
-pactl set-default-source $sink 2>/dev/null
+pactl set-default-source $source 2>/dev/null
 
 # SDL's native PipeWire backend ignores PULSE_SINK, so target the virtual sink directly.
 env SDL_AUDIO_DRIVER=pipewire PIPEWIRE_PROPS="{ target.object = $sink }" scrcpy --no-video --audio-source=mic-voice-communication $argv
