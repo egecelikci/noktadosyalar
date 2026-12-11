@@ -43,6 +43,12 @@ input "type:keyboard" {
 #: Switch the keyboard layout (us -> tr -> tr f -> back)
 bindsym $mod+Ctrl+space exec swaymsg input type:keyboard xkb_switch_layout next
 
+### Pointer
+# Flat acceleration keeps cursor movement linear across the desktop and older games that read pointer position instead of raw input.
+input "type:pointer" {
+  accel_profile flat
+}
+
 ### Look
 # Noctalia owns the wallpaper and reserves space for its bar.
 # Sway's own pointer, over the desktop and window borders.
