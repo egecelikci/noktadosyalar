@@ -85,3 +85,17 @@ ssh_sign_pubkeys:
   android: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2XufuZr7u5/Yj4/qbkOBr7pbM3kCYQ6rlIKCPST5q3"
   linux: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINm7ctoYtcljx4VxOkyBR6Hd7LTeYcKXeSoCHBurN9Li"
 
+# Coding-agent versions and packages shared across Antigravity (`agy`) and Pi on linux and darwin.
+# Changing any pin here triggers `run_onchange_after_sync-agents.fish` on the next `chezmoi apply`.
+agents:
+  playwright_mcp: "0.0.86"
+  context_mode: "2.2.18"
+  ponytail: "5.3.3"
+  pi_packages:
+    - "npm:pi-subagents"
+    - "npm:pi-web-access"
+    - "npm:@juicesharp/rpiv-ask-user-question"
+    - "npm:@dietrichgebert/ponytail"
+    - "npm:@upstash/context7-pi"
+    - "npm:context-mode"
+

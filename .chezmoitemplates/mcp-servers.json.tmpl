@@ -1,0 +1,69 @@
+{{- $ctx := .ctx -}}
+{{- $harness := .harness -}}
+{{- $os := $ctx.chezmoi.os -}}
+{{- $home := $ctx.chezmoi.homeDir -}}
+{{- $servers := dict -}}
+
+{{- $atuin := lookPath "atuin" -}}
+{{- if $atuin -}}
+  {{- $_ := set $servers "atuin" (dict
+    "command" $atuin
+    "args" (list "mcp")
+  ) -}}
+{{- end -}}
+
+{{- $npx := lookPath "npx" -}}
+{{- if $npx -}}
+  {{- $pwEnv := dict "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" "1" -}}
+  {{- $pwArgs := list "-y" (printf "@playwright/mcp@%s" $ctx.agents.playwright_mcp) -}}
+  {{- if eq $os "linux" -}}
+    {{- $pwArgs = concat $pwArgs (list
+      "--executable-path" "/etc/profiles/per-user/egecelikci/bin/helium"
+      "--headless"
+      "--isolated"
+      "--sandbox"
+      "--idle-timeout" "300000"
+      "--output-dir" (printf "%s/.cache/playwright-mcp" $home)
+      "--output-max-size" "100000000"
+    ) -}}
+    {{- $_ := set $pwEnv "PATH" "/etc/profiles/per-user/egecelikci/bin:/run/current-system/sw/bin" -}}
+  {{- else if eq $os "darwin" -}}
+    {{- $pwArgs = concat $pwArgs (list
+      "--executable-path" (printf "%s/Applications/Helium.app/Contents/MacOS/Helium" $home)
+      "--headless"
+      "--isolated"
+    ) -}}
+  {{- end -}}
+  {{- $_ := set $servers "playwright" (dict
+    "command" $npx
+    "args" $pwArgs
+    "env" $pwEnv
+  ) -}}
+{{- end -}}
+
+{{- $forgejo := lookPath "forgejo-mcp" -}}
+{{- if $forgejo -}}
+  {{- $_ := set $servers "forgejo" (dict
+    "command" $forgejo
+    "args" (list "--transport" "stdio")
+  ) -}}
+{{- end -}}
+
+{{- if eq $harness "agy" -}}
+  {{- /* Pi gets Context7 via npm:@upstash/context7-pi and context-mode via its native in-process extension. */ -}}
+  {{- $_ := set $servers "context7" (dict
+    "url" "https://mcp.context7.com/mcp"
+  ) -}}
+  {{- if $npx -}}
+    {{- $cm := dict
+      "command" $npx
+      "args" (list "-y" (printf "context-mode@%s" $ctx.agents.context_mode) "server")
+    -}}
+    {{- if eq $os "linux" -}}
+      {{- $_ := set $cm "env" (dict "PATH" "/etc/profiles/per-user/egecelikci/bin:/run/current-system/sw/bin") -}}
+    {{- end -}}
+    {{- $_ := set $servers "context-mode" $cm -}}
+  {{- end -}}
+{{- end -}}
+
+{{ dict "mcpServers" $servers | toPrettyJson }}

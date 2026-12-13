@@ -1,0 +1,51 @@
+#!/usr/bin/env fish
+# Sync Antigravity's Ponytail plugin and Pi's npm packages from `.chezmoidata.yaml` (`agents:`).
+# agents hash: {{ .agents | toJson | sha256sum }}
+
+function sync_ponytail_plugin --description 'Install pinned Ponytail into Antigravity plugin layout'
+    set -l version {{ .agents.ponytail | quote }}
+    set -l dest "$HOME/.gemini/config/plugins/ponytail"
+    set -l tmp (mktemp -d)
+    set -l url "https://registry.npmjs.org/@dietrichgebert/ponytail/-/ponytail-$version.tgz"
+
+    if not curl -fsSL "$url" | tar -xz -C "$tmp"
+        echo "warn: failed to fetch ponytail@$version" >&2
+        rm -rf "$tmp"
+        return 1
+    end
+
+    set -l stage "$tmp/plugin"
+    mkdir -p "$stage/rules" "$stage/skills"
+    printf '{\n  "name": "ponytail",\n  "author": "Dietrich Gebert",\n  "homepage": "https://ponytail.dev",\n  "repository": "https://github.com/DietrichGebert/ponytail"\n}\n' >"$stage/plugin.json"
+    cp "$tmp/package/AGENTS.md" "$stage/rules/AGENTS.md"
+    for skill in "$tmp/package/skills"/*/
+        cp -R "$skill" "$stage/skills/"(basename "$skill")
+    end
+
+    mkdir -p (dirname "$dest")
+    rm -rf "$dest"
+    mv "$stage" "$dest"
+    rm -rf "$tmp"
+end
+
+function sync_pi_packages --description 'Ensure declared Pi npm packages are installed without overwriting settings.json'
+    if not type -q pi
+        return 0
+    end
+
+    set -l settings "$HOME/.pi/agent/settings.json"
+    set -l packages{{ range .agents.pi_packages }} {{ . | quote }}{{ end }}
+
+    for pkg in $packages
+        if test -f "$settings"; and string match -q -- "*\"$pkg\"*" (cat "$settings")
+            continue
+        end
+        echo "→ pi install $pkg"
+        if not pi install "$pkg" </dev/null
+            echo "warn: pi install $pkg failed" >&2
+        end
+    end
+end
+
+sync_ponytail_plugin
+sync_pi_packages

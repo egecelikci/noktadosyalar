@@ -40,6 +40,10 @@ deadlock/
 # and several of these files hold secrets (tunnel credentials, service
 # passwords, the restic password).
 .config/restic
+# Coding agents are not used on the phone.
+.gemini
+.pi
+sync-agents.fish
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
