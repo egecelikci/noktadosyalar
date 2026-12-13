@@ -1,0 +1,78 @@
+{{- if eq .chezmoi.os "android" -}}
+#!/data/data/com.termux/files/usr/bin/bash
+# @file termux-auto-update
+# @brief Weekly unattended Termux package and chezmoi updater.
+# @description Scheduled by `run_onchange_after_schedule-termux-update.sh` via `termux-job-scheduler` (job 2) while charging on unmetered Wi-Fi.
+# Writes the last run's output to `~/.cache/termux-auto-update.log` and posts a `termux-notification` only on failure.
+
+set -uo pipefail
+
+PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+# Keep ~/.local/bin ahead of $PREFIX/bin so chezmoi hits the proot-wrapped bws shim.
+export PATH="$HOME/.local/bin:$PREFIX/bin:${PATH:-/usr/bin:/bin}"
+export DEBIAN_FRONTEND=noninteractive
+export BWS_SERVER_URL="https://vault.bitwarden.eu"
+
+if [[ -f "$HOME/.config/bws/token" ]]; then
+    BWS_ACCESS_TOKEN=$(<"$HOME/.config/bws/token")
+    export BWS_ACCESS_TOKEN
+fi
+
+LOG="$HOME/.cache/termux-auto-update.log"
+mkdir -p "$(dirname "$LOG")"
+exec >"$LOG" 2>&1
+
+# @description Post an Android notification when an update step fails.
+# @arg $1 string Failure summary.
+notify_failure() {
+    command -v termux-notification >/dev/null 2>&1 || return 0
+    termux-notification \
+        --id termux-auto-update \
+        --title "Termux update failed" \
+        --content "$1 — see ~/.cache/termux-auto-update.log" || true
+}
+
+# @description Upgrade Termux packages non-interactively, keeping existing conffiles on conflicts.
+# @noargs
+# @exitcode 0 Packages upgraded.
+# @exitcode 1 Upgrade failed.
+upgrade_packages() {
+    pkg upgrade -y \
+        -o Dpkg::Options::="--force-confdef" \
+        -o Dpkg::Options::="--force-confold"
+}
+
+# @description Pull and apply dotfiles without clobbering locally modified files.
+# @noargs
+# @exitcode 0 Chezmoi updated.
+# @exitcode 1 Update failed (for example off-LAN or dirty target file).
+update_dotfiles() {
+    command -v chezmoi >/dev/null 2>&1 || return 0
+    chezmoi update --no-tty
+}
+
+main() {
+    local failures=()
+    printf '=== %s ===\n' "$(date -Is)"
+
+    if ! upgrade_packages; then
+        failures+=("pkg upgrade")
+    fi
+
+    if ! update_dotfiles; then
+        failures+=("chezmoi update")
+    fi
+
+    if ((${#failures[@]} > 0)); then
+        local summary
+        summary=$(IFS=', '; echo "${failures[*]}")
+        printf 'FAILED: %s\n' "$summary"
+        notify_failure "$summary"
+        return 1
+    fi
+
+    printf 'OK\n'
+}
+
+main "$@"
+{{ end -}}

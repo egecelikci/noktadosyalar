@@ -1,0 +1,31 @@
+{{- if eq .chezmoi.os "android" -}}
+#!/data/data/com.termux/files/usr/bin/bash
+# @file schedule-termux-update.sh
+# @brief Registers the weekly Termux package and chezmoi update job (job 2).
+# @description Uses Android's JobScheduler via `termux-job-scheduler` so updates run weekly on unmetered Wi-Fi while charging without holding a background daemon or wakelock.
+# Job 1 is owned by `restic-termux-backup` (`run_onchange_after_install-termux-backup.sh`).
+
+set -euo pipefail
+
+SCRIPT="$HOME/.local/bin/termux-auto-update"
+
+# @description Register or replace job 2 in `termux-job-scheduler`.
+# @noargs
+schedule_job() {
+    if ! command -v termux-job-scheduler >/dev/null 2>&1; then
+        echo "termux-auto-update: termux-job-scheduler not found (pkg install termux-api)" >&2
+        return 0
+    fi
+
+    termux-job-scheduler \
+        --job-id 2 \
+        --script "$SCRIPT" \
+        --period-ms 604800000 \
+        --network unmetered \
+        --charging true \
+        --persisted true \
+        --battery-not-low true
+}
+
+schedule_job
+{{ end -}}

@@ -15,10 +15,6 @@ bitwarden:
 
   opencode_go_api_key_id: "def94222-c47a-4a0e-9b06-b4d000dc2847"
 
-  atuin_username_id: "d6bf04ff-6b33-42cf-bfa6-b4690133b41c"
-  atuin_password_id: "a437d588-0207-43ec-ac98-b4690133bcef"
-  atuin_key_id: "7ac89edd-5144-4026-b20a-b4690133a6cc"
-
   ssh_auth_key_android_id: "b5f725bb-d2a4-4599-88bd-b46901407fab"
   ssh_sign_key_android_id: "fa824228-8192-4520-99e8-b46901407375"
 
