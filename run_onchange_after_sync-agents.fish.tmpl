@@ -3,13 +3,13 @@
 # agents hash: {{ .agents | toJson | sha256sum }}
 
 function sync_ponytail_plugin --description 'Install pinned Ponytail into Antigravity plugin layout'
-    set -l version {{ .agents.ponytail | quote }}
+    set -l ponytail_version {{ .agents.ponytail | quote }}
     set -l dest "$HOME/.gemini/config/plugins/ponytail"
     set -l tmp (mktemp -d)
-    set -l url "https://registry.npmjs.org/@dietrichgebert/ponytail/-/ponytail-$version.tgz"
+    set -l url "https://registry.npmjs.org/@dietrichgebert/ponytail/-/ponytail-$ponytail_version.tgz"
 
     if not curl -fsSL "$url" | tar -xz -C "$tmp"
-        echo "warn: failed to fetch ponytail@$version" >&2
+        echo "warn: failed to fetch ponytail@$ponytail_version" >&2
         rm -rf "$tmp"
         return 1
     end
