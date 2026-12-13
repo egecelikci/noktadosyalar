@@ -49,6 +49,10 @@ input "type:pointer" {
   accel_profile flat
 }
 
+### Output
+# EDID marks 59.887 Hz as preferred, so pin the 74.984 Hz mode explicitly for the AOC 917Sw.
+output "AOC 917W M9689JA008223" mode 1440x900@74.984Hz
+
 ### Look
 # Noctalia owns the wallpaper and reserves space for its bar.
 # Sway's own pointer, over the desktop and window borders.
@@ -236,7 +240,7 @@ bindsym --no-repeat $mod+n exec $ipc panel-toggle control-center notifications
 
 ### Gaming
 # Fullscreen Steam games so Sway direct-scanouts them instead of compositing on the Vega 8 iGPU.
-# Leave tearing off so Sway paces frames on vblank for the 60 Hz non-VRR monitor.
+# Leave tearing off so Sway paces frames on vblank for the 75 Hz non-VRR monitor.
 for_window [class="^steam_app_"] fullscreen enable
 
 ### Passthrough: keep media keys and screen locking available without other desktop shortcuts interrupting games.
