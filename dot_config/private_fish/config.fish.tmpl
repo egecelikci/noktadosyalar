@@ -12,16 +12,19 @@ if type -q eza
 end
 
 {{ if eq .chezmoi.os "darwin" -}}
-set -l bw_socket "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
-if test -S $bw_socket
-    set -gx SSH_AUTH_SOCK $bw_socket
-end
-
 if test -x /opt/homebrew/bin/brew
     eval (/opt/homebrew/bin/brew shellenv)
 end
 
 fish_add_path --path ~/.local/bin
+
+if test -x ~/.local/bin/mise
+    if status is-interactive
+        ~/.local/bin/mise activate fish | source
+    else
+        ~/.local/bin/mise activate fish --shims | source
+    end
+end
 
 if test -x /usr/libexec/java_home
     set -gx JAVA_HOME (/usr/libexec/java_home -v 17)

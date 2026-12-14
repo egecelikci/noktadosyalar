@@ -5,3 +5,6 @@
 {{ range $os, $key := .ssh_sign_pubkeys -}}
 ege@celikci.me {{ $key }}
 {{ end -}}
+{{ range .ssh_sign_pubkeys_retired -}}
+ege@celikci.me valid-before="{{ .valid_before }}" {{ .key }}
+{{ end -}}

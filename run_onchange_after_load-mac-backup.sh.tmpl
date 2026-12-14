@@ -13,7 +13,7 @@ if [[ ! -f "$PLIST" ]]; then
 fi
 
 # Skip loading until restic and credentials are in place so a fresh bootstrap does not fail on day zero.
-if ! command -v restic >/dev/null 2>&1 && [[ ! -x /opt/homebrew/bin/restic ]]; then
+if ! command -v restic >/dev/null 2>&1 && [[ ! -x "$HOME/.local/bin/restic" ]] && [[ ! -x /opt/homebrew/bin/restic ]]; then
     echo "me.celikci.restic-backup: restic not installed yet; skipping launchd load"
     exit 0
 fi

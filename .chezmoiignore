@@ -50,6 +50,14 @@ deadlock/
 sync-agents.fish
 {{ end }}
 
+{{ if eq .chezmoi.os "darwin" }}
+# bilgisayar keeps its local ECDSA P-521 keys outside chezmoi; ignore the ed25519 templates used on sunucu and telefon.
+.ssh/id_auth_ed25519
+.ssh/id_auth_ed25519.pub
+.ssh/id_sign_ed25519
+.ssh/id_sign_ed25519.pub
+{{ end }}
+
 {{ if ne .chezmoi.os "darwin" }}
 # macOS-only utilities, hotkeys, and native launchd backup agent.
 .local/bin/app-bench
