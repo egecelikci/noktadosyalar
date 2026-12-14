@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Back up bilgisayar's home directory to rclone:Drive:restic/bilgisayar.
+# Invoked daily by launchd (me.celikci.restic-backup) or manually with --dry-run, --pre-wipe, or --check.
+
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+ENV_FILE="$HOME/.config/restic/restic-env"
+PASSWORD_FILE="$HOME/.config/restic/restic-password"
+EXCLUDES_FILE="$HOME/.config/restic/excludes"
+LOCK_DIR="/tmp/me.celikci.restic-backup.lock"
+
+usage() {
+    cat <<'EOF'
+Usage: mac-backup [--dry-run | --pre-wipe | --check [--full]]
+EOF
+}
+
+mode="scheduled"
+full_check=0
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --dry-run) mode="dry-run" ;;
+        --pre-wipe) mode="pre-wipe" ;;
+        --check) mode="check" ;;
+        --full) full_check=1 ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
+    esac
+    shift
+done
+
+for cmd in restic rclone; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "mac-backup: missing required command '$cmd'" >&2
+        exit 1
+    fi
+done
+
+if [[ ! -f "$ENV_FILE" || ! -f "$PASSWORD_FILE" ]]; then
+    echo "mac-backup: missing restic credentials in ~/.config/restic" >&2
+    exit 1
+fi
+
+set -a
+# shellcheck source=/dev/null
+source "$ENV_FILE"
+export RESTIC_PASSWORD_FILE="$PASSWORD_FILE"
+set +a
+
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+    echo "mac-backup: another backup is already running ($LOCK_DIR)" >&2
+    exit 0
+fi
+trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+
+backup_args=(
+    --one-file-system
+    --exclude-caches
+    --exclude-file "$EXCLUDES_FILE"
+    --host bilgisayar
+)
+
+case "$mode" in
+    dry-run)
+        restic backup --dry-run -vv "${backup_args[@]}" --tag dry-run "$HOME"
+        ;;
+    pre-wipe)
+        restic backup --verbose "${backup_args[@]}" --tag pre-wipe --tag protected "$HOME"
+        ;;
+    check)
+        if [[ "$full_check" -eq 1 ]]; then
+            restic check --read-data
+        else
+            restic check --read-data-subset=5%
+        fi
+        ;;
+    scheduled)
+        restic backup "${backup_args[@]}" --tag scheduled "$HOME"
+        restic forget --host bilgisayar --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --keep-tag protected --prune
+        ;;
+esac

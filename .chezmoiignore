@@ -51,8 +51,13 @@ sync-agents.fish
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
-# macOS-only app benchmark utility (uses Darwin top, pbcopy, osascript, and .app bundles).
+# macOS-only utilities, hotkeys, and native launchd backup agent.
 .local/bin/app-bench
+.local/bin/mac-backup
+.local/bin/macos-harden
 .config/fish/completions/app-bench.fish
+.config/skhd
+Library/LaunchAgents/me.celikci.restic-backup.plist
+Library
 {{ end }}
 

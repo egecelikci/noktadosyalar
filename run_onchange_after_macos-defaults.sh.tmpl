@@ -1,0 +1,78 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# Apply declarative macOS user preferences whenever this script changes.
+
+set -euo pipefail
+
+# Global and input
+defaults write NSGlobalDomain AppleInterfaceStyle -string "Dark"
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+defaults write NSGlobalDomain AppleShowScrollBars -string "Always"
+defaults write NSGlobalDomain AppleScrollerPagingBehavior -int 1
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+defaults write NSGlobalDomain NSWindowShouldDragOnGesture -bool true
+defaults write NSGlobalDomain InitialKeyRepeat -int 25
+defaults write NSGlobalDomain KeyRepeat -int 5
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool true
+defaults write NSGlobalDomain com.apple.keyboard.fnState -int 0
+defaults write NSGlobalDomain com.apple.mouse.linear -bool true
+defaults write NSGlobalDomain com.apple.mouse.scaling -float 0.875
+defaults write NSGlobalDomain com.apple.trackpad.forceClick -bool false
+defaults write NSGlobalDomain com.apple.trackpad.scaling -float 1
+defaults write NSGlobalDomain AppleLanguages -array "en-TR" "tr-TR"
+defaults write NSGlobalDomain AppleLocale -string "en_TR"
+
+# Dock
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock autohide-time-modifier -float 0.15
+defaults write com.apple.dock tilesize -int 18
+defaults write com.apple.dock mineffect -string "scale"
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock persistent-apps -array
+
+# Hot corners (1 = disabled, 4 = Desktop, 5 = Start Screen Saver, 12 = Notification Center; 131072 = Shift)
+defaults write com.apple.dock wvous-bl-corner -int 1
+defaults write com.apple.dock wvous-bl-modifier -int 0
+defaults write com.apple.dock wvous-br-corner -int 4
+defaults write com.apple.dock wvous-br-modifier -int 131072
+defaults write com.apple.dock wvous-tl-corner -int 5
+defaults write com.apple.dock wvous-tl-modifier -int 131072
+defaults write com.apple.dock wvous-tr-corner -int 12
+defaults write com.apple.dock wvous-tr-modifier -int 131072
+
+# Window Manager
+defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTilingOptionAccelerator -bool false
+defaults write com.apple.WindowManager HideDesktop -bool true
+defaults write com.apple.WindowManager StageManagerHideWidgets -bool true
+defaults write com.apple.WindowManager StandardHideWidgets -bool true
+
+# Finder and Desktop Services
+defaults write com.apple.finder ShowPathbar -bool true
+defaults write com.apple.finder ShowHardDrivesOnDesktop -bool false
+defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool true
+defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool true
+defaults write com.apple.finder QuitMenuItem -bool true
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
+
+# Screenshots
+defaults write com.apple.screencapture show-thumbnail -bool false
+defaults write com.apple.screencapture target -string "clipboard"
+defaults write com.apple.screencapture style -string "window"
+
+# Menu bar clock
+defaults write com.apple.menuextra.clock ShowSeconds -bool true
+defaults write com.apple.menuextra.clock ShowDayOfWeek -bool true
+defaults write com.apple.menuextra.clock FlashDateSeparators -bool true
+
+# Privacy
+defaults write com.apple.AdLib allowApplePersonalizedAdvertising -bool false
+
+# Apply keyboard and UI changes without requiring a logout.
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+killall Dock Finder SystemUIServer 2>/dev/null || true
+{{ end -}}

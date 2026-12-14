@@ -1,0 +1,23 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# Register or reload the native launchd backup agent whenever its plist changes.
+# plist hash: {{ include "Library/LaunchAgents/me.celikci.restic-backup.plist.tmpl" | sha256sum }}
+
+set -euo pipefail
+
+PLIST="$HOME/Library/LaunchAgents/me.celikci.restic-backup.plist"
+DOMAIN="gui/$(id -u)"
+
+if [[ ! -f "$PLIST" ]]; then
+    exit 0
+fi
+
+# Skip loading until restic and credentials are in place so a fresh bootstrap does not fail on day zero.
+if ! command -v restic >/dev/null 2>&1 && [[ ! -x /opt/homebrew/bin/restic ]]; then
+    echo "me.celikci.restic-backup: restic not installed yet; skipping launchd load"
+    exit 0
+fi
+
+launchctl bootout "$DOMAIN" "$PLIST" 2>/dev/null || true
+launchctl bootstrap "$DOMAIN" "$PLIST"
+{{ end -}}

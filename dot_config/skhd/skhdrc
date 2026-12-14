@@ -1,0 +1,2 @@
+# Toggle Fn-lock (standard F1-F12 vs media keys) with fn + esc.
+fn - escape : /bin/sh -c 'v=$(defaults read -g com.apple.keyboard.fnState 2>/dev/null || echo 0); defaults write -g com.apple.keyboard.fnState -int $((1 - v)) && /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u'

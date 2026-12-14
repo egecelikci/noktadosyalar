@@ -1,5 +1,10 @@
-set -x RESTIC_REPOSITORY 'rclone:Drive:restic'
-set -x RESTIC_PASSWORD '{{ (bitwardenSecrets .bitwarden.restic_password_id).value }}'
+{{- if eq .chezmoi.os "darwin" -}}
+set -x RESTIC_REPOSITORY 'rclone:Drive:restic/bilgisayar'
+set -x RESTIC_PASSWORD '{{ (bitwardenSecrets .bitwarden.restic_password_bilgisayar_id).value }}'
+{{- else -}}
+set -x RESTIC_REPOSITORY 'rclone:Drive:restic/telefon'
+set -x RESTIC_PASSWORD '{{ (bitwardenSecrets .bitwarden.restic_password_telefon_id).value }}'
+{{- end }}
 
 set -x RCLONE_CONFIG_PASS '{{ (bitwardenSecrets .bitwarden.rclone_config_pass_id).value }}'
 

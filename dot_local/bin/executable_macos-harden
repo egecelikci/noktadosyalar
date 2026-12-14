@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Apply idempotent root-level macOS hardening and host identity settings.
+# Kept as an explicit script (`sudo ~/.local/bin/macos-harden`) so routine `chezmoi apply` never prompts for sudo.
+
+set -euo pipefail
+
+if [[ "${EUID}" -ne 0 ]]; then
+    echo "Run with sudo: sudo $0" >&2
+    exit 1
+fi
+
+# Hostname
+scutil --set ComputerName "MacBook"
+scutil --set LocalHostName "MacBook"
+scutil --set HostName "MacBook"
+
+# Application Firewall and stealth mode
+ALF="/usr/libexec/ApplicationFirewall/socketfilterfw"
+"$ALF" --setglobalstate on
+"$ALF" --setstealthmode on
+"$ALF" --setallowsigned on
+"$ALF" --setallowsignedapp on
+
+# Login window and remote services
+defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -bool false
+defaults delete /Library/Preferences/com.apple.loginwindow autoLoginUser 2>/dev/null || true
+systemsetup -setremoteappleevents off >/dev/null
+
+# Print current security posture for verification.
+echo ""
+echo "=== Security posture ==="
+fdesetup status || true
+csrutil status || true
+"$ALF" --getglobalstate --getstealthmode
+systemsetup -getremotelogin || true

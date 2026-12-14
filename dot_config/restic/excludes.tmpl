@@ -1,0 +1,56 @@
+# Restic exclude list for bilgisayar (macOS).
+
+# Synced elsewhere or intentionally dropped
+{{ .chezmoi.homeDir }}/Applications
+{{ .chezmoi.homeDir }}/Autodesk
+{{ .chezmoi.homeDir }}/Calibre Library
+{{ .chezmoi.homeDir }}/DaVinci Resolve Media
+{{ .chezmoi.homeDir }}/Games
+{{ .chezmoi.homeDir }}/Git
+{{ .chezmoi.homeDir }}/Parallels
+{{ .chezmoi.homeDir }}/Syncthing
+{{ .chezmoi.homeDir }}/roms
+
+# macOS cloud storage, caches, logs, and developer build state
+{{ .chezmoi.homeDir }}/.Trash
+{{ .chezmoi.homeDir }}/.cache
+{{ .chezmoi.homeDir }}/Library/Caches
+{{ .chezmoi.homeDir }}/Library/CloudStorage
+{{ .chezmoi.homeDir }}/Library/Developer
+{{ .chezmoi.homeDir }}/Library/Logs
+{{ .chezmoi.homeDir }}/Library/Mobile Documents
+{{ .chezmoi.homeDir }}/Library/Containers/*/Data/Library/Caches
+{{ .chezmoi.homeDir }}/Library/Group Containers/*/Library/Caches
+{{ .chezmoi.homeDir }}/Library/Application Support/CrossOver
+{{ .chezmoi.homeDir }}/Library/Application Support/FileProvider
+{{ .chezmoi.homeDir }}/Library/Application Support/Procyon
+{{ .chezmoi.homeDir }}/Library/Application Support/Steam
+
+# Local toolchains, containers, and synced databases
+{{ .chezmoi.homeDir }}/.cargo
+{{ .chezmoi.homeDir }}/.colima
+{{ .chezmoi.homeDir }}/.deno
+{{ .chezmoi.homeDir }}/.docker
+{{ .chezmoi.homeDir }}/.gradle
+{{ .chezmoi.homeDir }}/.local/share/atuin
+{{ .chezmoi.homeDir }}/.local/share/backrest
+{{ .chezmoi.homeDir }}/.local/share/nvm
+{{ .chezmoi.homeDir }}/.local/share/uv
+{{ .chezmoi.homeDir }}/.m2
+{{ .chezmoi.homeDir }}/.npm
+{{ .chezmoi.homeDir }}/.ollama
+{{ .chezmoi.homeDir }}/.orbstack
+{{ .chezmoi.homeDir }}/.rustup
+{{ .chezmoi.homeDir }}/go
+
+# Generic caches and transient files anywhere in home
+**/.DS_Store
+**/Cache
+**/CacheClip
+**/CachedData
+**/Caches
+**/Code Cache
+**/GPUCache
+**/__pycache__
+**/.venv
+**/node_modules
