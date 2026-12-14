@@ -41,7 +41,7 @@ end
 rclone config create dufs webdav \
     url "https://dufs.celikci.me" \
     vendor other \
-    user '{{ (bitwardenSecrets .bitwarden.username_id).value }}' \
+    user 'egecelikci' \
     pass '{{ (bitwardenSecrets .bitwarden.dufs_webdav_password_id).value }}' \
     --obscure --no-output
 

@@ -34,6 +34,9 @@ deadlock/
 # Mac's migrate_hdd.fish only.
 .backup_env.fish
 .config/restic
+# SSH private keys stay local on sunucu instead of being fetched from BWS, so ignoring them keeps the android-only templates from deleting them.
+.ssh/id_auth_ed25519
+.ssh/id_sign_ed25519
 {{ end }}
 
 {{ if eq .chezmoi.os "android" }}

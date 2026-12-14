@@ -14,6 +14,7 @@
 
 [push]
     autoSetupRemote = true
+{{- if eq .chezmoi.os "darwin" }}
 
 [sendemail]
     smtpServer = mail-eu.smtp2go.com
@@ -23,6 +24,7 @@
     smtpPass = {{ (bitwardenSecrets .bitwarden.smtp_password_id).value }}
     from = ege@celikci.me
     confirm = always
+{{- end }}
 
 [core]
     editor = nano
