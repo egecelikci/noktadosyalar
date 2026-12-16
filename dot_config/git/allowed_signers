@@ -1,0 +1,20 @@
+# Who may sign on my behalf, in the form `ssh-keygen -Y verify` reads.
+# Generated from src/_data/keys.ts by tools/keys.ts; edit that, then regenerate.
+#
+# allowed_signers.sig beside this file was made with one of the keys below. A good
+# signature only proves this file has not changed since; it cannot prove the keys
+# are mine. Compare a fingerprint with a copy you already trust.
+#
+#   ssh-keygen -Y verify -f allowed_signers -I ege@celikci.me \
+#     -n "allowed signers" -s allowed_signers.sig < allowed_signers
+
+# bilgisayar
+ege@celikci.me ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAGYZ9zh+td31RbCUvPCuuQo1++jy1j/DxdNfylR44fOkB5YwjQKXRz4PcbCTn4JyeveBkjfsC8lJjZkW8hx8X6CGgDn0/mXORaILSsBA/IkSd5hXj4D72htcTPQFt6coM1LYuHRwIwUOQXB8PRcpJlXzBSpJhubJoUxwGKE+eUGda8VBg==
+# telefon
+ege@celikci.me ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2XufuZr7u5/Yj4/qbkOBr7pbM3kCYQ6rlIKCPST5q3
+# sunucu
+ege@celikci.me ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAHXRc95Ti9cNKSVnuGlmgk0s63HCrxRUpYUFZHaLlBmiDUk3UjkV4rxaAfnCXg0Cy2V3fBLneA9X5BncB3rH0OWzQGAdBj6XJtwpAd8qcswLsajudpNVKeSPPOkuBipBas8F//NsAibu1JPCO9INeSrAWkuCBw4nSyOLS9MNhZ9IGrhjQ==
+# bilgisayar, retired: valid before 20261215000000Z
+ege@celikci.me valid-before="20261215000000Z" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFThAK4bQKmz31+wv5lAK5BF1QLf0CT/qhr30iPtmiGT
+# sunucu, retired: valid before 20261217000000Z
+ege@celikci.me valid-before="20261217000000Z" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINm7ctoYtcljx4VxOkyBR6Hd7LTeYcKXeSoCHBurN9Li
