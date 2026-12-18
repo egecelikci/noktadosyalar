@@ -25,12 +25,6 @@ Host sunucu 192.168.1.20
   IdentitiesOnly yes
   IdentityFile ~/.ssh/id_auth_ecdsa521
 
-Host openwrt 192.168.1.1
-  HostName 192.168.1.1
-  User root
-  IdentitiesOnly yes
-  IdentityFile ~/.ssh/id_auth_ecdsa521
-
 {{- else if eq .chezmoi.os "linux" -}}
 Host codeberg.org
   IdentityFile ~/.ssh/id_auth_ecdsa521
