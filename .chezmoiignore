@@ -13,6 +13,13 @@ mastercomfig/
 # Deadlock: linked into the game by dot_local/share/Steam/…/symlink_autoexec.cfg.tmpl, so edits here are live.
 deadlock/
 
+# Retired/locally generated SSH key material: never managed by chezmoi.
+# The old ed25519 auth key for OpenWrt is managed from Bitwarden separately.
+.ssh/id_sign_ed25519
+.ssh/id_sign_ed25519.pub
+.ssh/id_auth_ecdsa521.pub
+.ssh/id_sign_ecdsa521.pub
+
 {{ if ne .chezmoi.os "linux" }}
 # The Sway session and its terminal file picker exist on the Linux machine only.
 .config/sway
@@ -34,11 +41,6 @@ deadlock/
 # Mac's migrate_hdd.fish only.
 .backup_env.fish
 .config/restic
-# The old signing key and the local P-521 .pub files stay local on sunucu; the android-only signing templates would otherwise render empty and delete them. The old ed25519 auth key for OpenWrt is managed from Bitwarden above.
-.ssh/id_sign_ed25519
-.ssh/id_sign_ed25519.pub
-.ssh/id_auth_ecdsa521.pub
-.ssh/id_sign_ecdsa521.pub
 {{ end }}
 
 {{ if eq .chezmoi.os "android" }}
@@ -50,14 +52,6 @@ deadlock/
 .gemini
 .pi
 sync-agents.fish
-{{ end }}
-
-{{ if eq .chezmoi.os "darwin" }}
-# bilgisayar keeps its local P-521 key files outside chezmoi; the old signing templates are android-only, and the old ed25519 auth key for OpenWrt is managed from Bitwarden above.
-.ssh/id_sign_ed25519
-.ssh/id_sign_ed25519.pub
-.ssh/id_auth_ecdsa521.pub
-.ssh/id_sign_ecdsa521.pub
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
