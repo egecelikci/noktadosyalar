@@ -31,7 +31,7 @@ Host openwrt 192.168.1.1
   IdentitiesOnly yes
   IdentityFile ~/.ssh/id_auth_ecdsa521
 
-{{- else if or (eq .chezmoi.os "linux") (eq .chezmoi.os "android") -}}
+{{- else if eq .chezmoi.os "linux" -}}
 Host codeberg.org
   IdentityFile ~/.ssh/id_auth_ecdsa521
 
@@ -48,6 +48,27 @@ Host sunucu 192.168.1.20
   IdentityFile ~/.ssh/id_auth_ecdsa521
 
 # The router's dropbear only speaks rsa and ed25519, so it keeps the old ed25519 key, published nowhere else.
+Host openwrt 192.168.1.1
+  HostName 192.168.1.1
+  User root
+  IdentitiesOnly yes
+  IdentityFile ~/.ssh/id_auth_ed25519
+{{- else if eq .chezmoi.os "android" -}}
+Host codeberg.org
+  IdentityFile ~/.ssh/id_auth_ed25519
+
+Host git.sr.ht
+  IdentityFile ~/.ssh/id_auth_ed25519
+
+Host gitlab.com
+  IdentityFile ~/.ssh/id_auth_ed25519
+
+Host sunucu 192.168.1.20
+  HostName 192.168.1.20
+  User egecelikci
+  IdentitiesOnly yes
+  IdentityFile ~/.ssh/id_auth_ed25519
+
 Host openwrt 192.168.1.1
   HostName 192.168.1.1
   User root
