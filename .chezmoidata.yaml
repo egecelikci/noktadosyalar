@@ -66,12 +66,10 @@ deadlock:
     gpu_level: "0"
     r_texture_stream_mip_bias: "4"
 
-# Each machine's own SSH signing public key, rendered into its `~/.ssh/id_sign_*.pub`.
+# The phone's SSH keys come from Bitwarden, which stores only the private half; chezmoi writes the public half beside it. sunucu and bilgisayar keep their ssh-keygen-generated .pub files locally.
 # Which keys every machine *trusts* is not here: `dot_config/git/allowed_signers` is copied from the signed list at https://ege.celikci.me/allowed_signers by `.keys-sync.sh`.
 ssh_sign_pubkeys:
-  darwin: "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAGYZ9zh+td31RbCUvPCuuQo1++jy1j/DxdNfylR44fOkB5YwjQKXRz4PcbCTn4JyeveBkjfsC8lJjZkW8hx8X6CGgDn0/mXORaILSsBA/IkSd5hXj4D72htcTPQFt6coM1LYuHRwIwUOQXB8PRcpJlXzBSpJhubJoUxwGKE+eUGda8VBg=="
   android: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2XufuZr7u5/Yj4/qbkOBr7pbM3kCYQ6rlIKCPST5q3"
-  linux: "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBAHXRc95Ti9cNKSVnuGlmgk0s63HCrxRUpYUFZHaLlBmiDUk3UjkV4rxaAfnCXg0Cy2V3fBLneA9X5BncB3rH0OWzQGAdBj6XJtwpAd8qcswLsajudpNVKeSPPOkuBipBas8F//NsAibu1JPCO9INeSrAWkuCBw4nSyOLS9MNhZ9IGrhjQ=="
 
 # Coding-agent versions and packages shared across Antigravity (`agy`) and Pi on linux and darwin.
 # Changing any pin here triggers `run_onchange_after_sync-agents.fish` on the next `chezmoi apply`.

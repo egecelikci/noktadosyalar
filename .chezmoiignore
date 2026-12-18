@@ -34,9 +34,13 @@ deadlock/
 # Mac's migrate_hdd.fish only.
 .backup_env.fish
 .config/restic
-# SSH private keys stay local on sunucu instead of being fetched from BWS, so ignoring them keeps the android-only templates from deleting them.
+# SSH keys stay local on sunucu instead of being fetched from BWS, so ignoring them keeps the android-only templates from deleting them; ssh-keygen writes the .pub files beside the private keys.
 .ssh/id_auth_ed25519
+.ssh/id_auth_ed25519.pub
 .ssh/id_sign_ed25519
+.ssh/id_sign_ed25519.pub
+.ssh/id_auth_ecdsa521.pub
+.ssh/id_sign_ecdsa521.pub
 {{ end }}
 
 {{ if eq .chezmoi.os "android" }}
@@ -51,13 +55,13 @@ sync-agents.fish
 {{ end }}
 
 {{ if eq .chezmoi.os "darwin" }}
-# bilgisayar keeps its local ECDSA P-521 keys outside chezmoi; ignore the ed25519 templates used on sunucu and telefon.
+# bilgisayar keeps its local key files outside chezmoi; ignore the ed25519 templates used on sunucu and telefon, and the ssh-keygen pubs beside its P-521 keys.
 .ssh/id_auth_ed25519
 .ssh/id_auth_ed25519.pub
 .ssh/id_sign_ed25519
 .ssh/id_sign_ed25519.pub
-# The linux-only auth pub template renders empty here; without this ignore chezmoi would delete bilgisayar's real pub.
 .ssh/id_auth_ecdsa521.pub
+.ssh/id_sign_ecdsa521.pub
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
