@@ -1,3 +1,7 @@
 {{- if eq .chezmoi.os "android" -}}
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOLDNi3uml+sIXth4B9rQslnqW3gc+yi6HesuveBisVs
+{{ .ssh_auth_openwrt_pubkeys.android }}
+{{- else if eq .chezmoi.os "darwin" -}}
+{{ .ssh_auth_openwrt_pubkeys.darwin }}
+{{- else if eq .chezmoi.os "linux" -}}
+{{ .ssh_auth_openwrt_pubkeys.linux }}
 {{- end -}}

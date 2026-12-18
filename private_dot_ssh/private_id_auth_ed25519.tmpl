@@ -1,3 +1,7 @@
 {{- if eq .chezmoi.os "android" -}}
-{{ (bitwardenSecrets .bitwarden.ssh_auth_key_android_id).value }}
+{{ (bitwardenSecrets .bitwarden.ssh_auth_key_openwrt_android_id).value }}
+{{- else if eq .chezmoi.os "darwin" -}}
+{{ (bitwardenSecrets .bitwarden.ssh_auth_key_openwrt_darwin_id).value }}
+{{- else if eq .chezmoi.os "linux" -}}
+{{ (bitwardenSecrets .bitwarden.ssh_auth_key_openwrt_linux_id).value }}
 {{- end -}}

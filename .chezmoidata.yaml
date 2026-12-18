@@ -8,7 +8,12 @@ bitwarden:
 
   smtp_password_id: "f0a354fd-1e3d-4b74-a253-b469013ae086"
 
-  ssh_auth_key_android_id: "b5f725bb-d2a4-4599-88bd-b46901407fab"
+  # Old ed25519 authentication keys, kept only for OpenWrt (its dropbear cannot
+  # accept ECDSA P-521). The phone's signing key is still its active ed25519 key
+  # until the phone is rotated.
+  ssh_auth_key_openwrt_android_id: "b5f725bb-d2a4-4599-88bd-b46901407fab"
+  ssh_auth_key_openwrt_darwin_id: "3f2798cd-07f9-4314-aaf5-b52400658185"
+  ssh_auth_key_openwrt_linux_id: "00ac0379-d575-4a6c-8c62-b5240065c96c"
   ssh_sign_key_android_id: "fa824228-8192-4520-99e8-b46901407375"
 
 media_paths:
@@ -66,10 +71,18 @@ deadlock:
     gpu_level: "0"
     r_texture_stream_mip_bias: "4"
 
-# The phone's SSH keys come from Bitwarden, which stores only the private half; chezmoi writes the public half beside it. sunucu and bilgisayar keep their ssh-keygen-generated .pub files locally.
+# The phone's active signing key still comes from Bitwarden, which stores only the private half; chezmoi writes the public half beside it. sunucu and bilgisayar keep their ssh-keygen-generated .pub files locally.
 # Which keys every machine *trusts* is not here: `dot_config/git/allowed_signers` is copied from the signed list at https://ege.celikci.me/allowed_signers by `.keys-sync.sh`.
 ssh_sign_pubkeys:
   android: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF2XufuZr7u5/Yj4/qbkOBr7pbM3kCYQ6rlIKCPST5q3"
+
+# Old ed25519 authentication keys, one per machine, kept only for OpenWrt.
+# The private halves come from Bitwarden Secrets Manager into ~/.ssh/id_auth_ed25519;
+# these public halves are written beside them.
+ssh_auth_openwrt_pubkeys:
+  android: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOLDNi3uml+sIXth4B9rQslnqW3gc+yi6HesuveBisVs"
+  darwin: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPaYomkrkg+WhBBuHrrPqCxqB2GRhqmLt5DJzQkjwalD"
+  linux: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGJ3iPNPzCSddajaXFK/eEGd/uuzzTD0W0e8JB+L0aI"
 
 # Coding-agent versions and packages shared across Antigravity (`agy`) and Pi on linux and darwin.
 # Changing any pin here triggers `run_onchange_after_sync-agents.fish` on the next `chezmoi apply`.

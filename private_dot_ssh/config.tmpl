@@ -25,6 +25,13 @@ Host sunucu 192.168.1.20
   IdentitiesOnly yes
   IdentityFile ~/.ssh/id_auth_ecdsa521
 
+# The router's dropbear only speaks rsa and ed25519, so it keeps the old ed25519 key, managed from Bitwarden for OpenWrt only.
+Host openwrt 192.168.1.1
+  HostName 192.168.1.1
+  User root
+  IdentitiesOnly yes
+  IdentityFile ~/.ssh/id_auth_ed25519
+
 {{- else if eq .chezmoi.os "linux" -}}
 Host codeberg.org
   IdentityFile ~/.ssh/id_auth_ecdsa521
