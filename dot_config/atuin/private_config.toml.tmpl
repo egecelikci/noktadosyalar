@@ -1,4 +1,5 @@
 enter_accept = true
+bind_ai_resume = false
 update_check = false
 sync_frequency = "5m"
 style = "compact"
@@ -33,7 +34,7 @@ mode = "full"
 enabled = true
 autostart = true
 # Pin outside /tmp and $TMPDIR so sandboxed or PrivateTmp services reach the host daemon.
-socket_path = "~/.local/share/atuin/atuin.sock"
+socket_path = "{{ if eq .chezmoi.os "darwin" }}~/.atuin/data/atuin.sock{{ else }}~/.local/share/atuin/atuin.sock{{ end }}"
 
 [threads]
 enabled = true
