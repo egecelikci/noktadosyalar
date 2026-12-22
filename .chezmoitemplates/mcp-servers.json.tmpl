@@ -12,12 +12,13 @@
   ) -}}
 {{- end -}}
 
-{{- $npx := lookPath "npx" -}}
-{{- if $npx -}}
+{{- $mcpBin := printf "%s/.local/share/mcp-servers/node_modules/.bin" $home -}}
+{{- $hasNode := or (lookPath "pnpm") (lookPath "npm") -}}
+{{- if $hasNode -}}
   {{- $pwEnv := dict "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" "1" -}}
-  {{- $pwArgs := list "-y" (printf "@playwright/mcp@%s" $ctx.agents.playwright_mcp) -}}
+  {{- $pwArgs := list -}}
   {{- if eq $os "linux" -}}
-    {{- $pwArgs = concat $pwArgs (list
+    {{- $pwArgs = list
       "--executable-path" "/etc/profiles/per-user/egecelikci/bin/helium"
       "--headless"
       "--isolated"
@@ -25,19 +26,28 @@
       "--idle-timeout" "300000"
       "--output-dir" (printf "%s/.cache/playwright-mcp" $home)
       "--output-max-size" "100000000"
-    ) -}}
+    -}}
     {{- $_ := set $pwEnv "PATH" "/etc/profiles/per-user/egecelikci/bin:/run/current-system/sw/bin" -}}
   {{- else if eq $os "darwin" -}}
-    {{- $pwArgs = concat $pwArgs (list
+    {{- $pwArgs = list
       "--executable-path" (printf "%s/Applications/Helium.app/Contents/MacOS/Helium" $home)
       "--headless"
       "--isolated"
-    ) -}}
+    -}}
   {{- end -}}
   {{- $_ := set $servers "playwright" (dict
-    "command" $npx
+    "command" (printf "%s/playwright-mcp" $mcpBin)
     "args" $pwArgs
     "env" $pwEnv
+  ) -}}
+  {{- $discordEnv := dict "DISCORD_TOKEN" (bitwardenSecrets $ctx.bitwarden.discord_bot_token_id).value -}}
+  {{- if eq $os "linux" -}}
+    {{- $_ := set $discordEnv "PATH" "/etc/profiles/per-user/egecelikci/bin:/run/current-system/sw/bin" -}}
+  {{- end -}}
+  {{- $_ := set $servers "discord" (dict
+    "command" (printf "%s/discord-mcp" $mcpBin)
+    "args" (list)
+    "env" $discordEnv
   ) -}}
 {{- end -}}
 
@@ -54,10 +64,10 @@
   {{- $_ := set $servers "context7" (dict
     "url" "https://mcp.context7.com/mcp"
   ) -}}
-  {{- if $npx -}}
+  {{- if $hasNode -}}
     {{- $cm := dict
-      "command" $npx
-      "args" (list "-y" (printf "context-mode@%s" $ctx.agents.context_mode) "server")
+      "command" (printf "%s/context-mode" $mcpBin)
+      "args" (list "server")
     -}}
     {{- if eq $os "linux" -}}
       {{- $_ := set $cm "env" (dict "PATH" "/etc/profiles/per-user/egecelikci/bin:/run/current-system/sw/bin") -}}

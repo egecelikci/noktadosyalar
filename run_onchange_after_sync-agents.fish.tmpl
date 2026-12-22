@@ -47,5 +47,27 @@ function sync_pi_packages --description 'Ensure declared Pi npm packages are ins
     end
 end
 
+function sync_mcp_servers --description 'Install pinned Node MCP servers locally so clients invoke binaries directly instead of npx'
+    set -l dir "$HOME/.local/share/mcp-servers"
+    set -l pkgs \
+        "@playwright/mcp@{{ .agents.playwright_mcp }}" \
+        "context-mode@{{ .agents.context_mode }}" \
+        "@pasympa/discord-mcp@{{ .agents.discord_mcp }}"
+
+    mkdir -p "$dir"
+    if not test -f "$dir/package.json"
+        printf '{"private":true}\n' >"$dir/package.json"
+    end
+
+    if type -q pnpm
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm --dir "$dir" add --save-exact $pkgs </dev/null
+        or echo "warn: pnpm install for MCP servers failed" >&2
+    else if type -q npm
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm --prefix "$dir" install --no-audit --no-fund --save-exact $pkgs </dev/null
+        or echo "warn: npm install for MCP servers failed" >&2
+    end
+end
+
 sync_ponytail_plugin
 sync_pi_packages
+sync_mcp_servers

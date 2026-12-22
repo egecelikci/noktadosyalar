@@ -7,6 +7,7 @@ bitwarden:
   gdrive_client_secret_id: "8555e00e-8c6e-4fb0-b4d5-b468010035b2"
 
   smtp_password_id: "f0a354fd-1e3d-4b74-a253-b469013ae086"
+  discord_bot_token_id: "327411a8-ffcb-49a1-a39b-b52801313605"
 
   # Old ed25519 authentication keys, kept only for OpenWrt (its dropbear cannot
   # accept ECDSA P-521). Private halves live in Bitwarden Secrets Manager.
@@ -89,6 +90,7 @@ ssh_auth_openwrt_pubkeys:
 agents:
   playwright_mcp: "0.0.86"
   context_mode: "2.2.18"
+  discord_mcp: "2.7.1"
   ponytail: "5.3.3"
   pi_packages:
     - "npm:pi-subagents"
