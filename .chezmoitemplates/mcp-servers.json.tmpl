@@ -59,21 +59,16 @@
   ) -}}
 {{- end -}}
 
-{{- if eq $harness "agy" -}}
-  {{- /* Pi gets Context7 via npm:@upstash/context7-pi and context-mode via its native in-process extension. */ -}}
-  {{- $_ := set $servers "context7" (dict
-    "url" "https://mcp.context7.com/mcp"
-  ) -}}
-  {{- if $hasNode -}}
-    {{- $cm := dict
-      "command" (printf "%s/context-mode" $mcpBin)
-      "args" (list "server")
-    -}}
-    {{- if eq $os "linux" -}}
-      {{- $_ := set $cm "env" (dict "PATH" "/etc/profiles/per-user/egecelikci/bin:/run/current-system/sw/bin") -}}
-    {{- end -}}
-    {{- $_ := set $servers "context-mode" $cm -}}
+{{- if and (eq $harness "agy") $hasNode -}}
+  {{- /* Pi gets context-mode via its native in-process extension. */ -}}
+  {{- $cm := dict
+    "command" (printf "%s/context-mode" $mcpBin)
+    "args" (list "server")
+  -}}
+  {{- if eq $os "linux" -}}
+    {{- $_ := set $cm "env" (dict "PATH" "/etc/profiles/per-user/egecelikci/bin:/run/current-system/sw/bin") -}}
   {{- end -}}
+  {{- $_ := set $servers "context-mode" $cm -}}
 {{- end -}}
 
 {{ dict "mcpServers" $servers | toPrettyJson }}
