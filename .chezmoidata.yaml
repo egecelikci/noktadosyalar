@@ -56,17 +56,22 @@ tf2:
     darwin: "1280 800 0"
     linux: "1440 900 0"
 
-# Deadlock (run_onchange_after_install-deadlock). Sqooky/OptimizationLock is pinned so that a chezmoi run is reproducible; changing the commit, preset, addon list, or video overrides is what makes chezmoi reapply them.
+# Deadlock (run_onchange_after_install-deadlock). Sqooky/Sqooky-configs-or-Optimizationlock is pinned so that a chezmoi run is reproducible; changing the commit, preset, convars, addon list, or video overrides is what makes chezmoi reapply them.
 deadlock:
-  commit: "c636bda3de1bfa5c06faa7a12f03d30aebd59401"
-  preset: "kaizuchanerus minimum spec/gameinfo.gi"
+  commit: "235825230e0d1a2402fc4ce26ca2de7af5a38c0e"
+  preset: "Sqooky's .gi/gameinfo.gi"
+  convars:
+    citadel_seasonal_snow: "false"
+  # Each addon maps a target pakXX_dir.vpk to either a direct URL (raw .vpk, .zip, or .7z) or a path inside Sqooky's repo.
   addons:
-    pak97_dir.vpk: "Performance Improving Mods/Blur Disabler/pak97_dir.vpk"
+    pak02_dir.vpk: "https://gamebanana.com/dl/1928982"
+    pak38_dir.vpk: "https://github.com/Sqooky/Sqooky-configs-or-Optimizationlock/releases/download/mod_1.2/Texture.downscaler_v1_2.7z"
   video:
     cpu_level: "0"
     mem_level: "0"
     gpu_mem_level: "0"
     gpu_level: "0"
+    r_low_latency: "0"
     r_texture_stream_mip_bias: "4"
 
 # Which keys every machine *trusts* is not here: `dot_config/git/allowed_signers` is copied from the signed list at https://ege.celikci.me/allowed_signers by `.keys-sync.sh`.

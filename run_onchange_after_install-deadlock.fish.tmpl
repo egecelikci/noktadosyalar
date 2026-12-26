@@ -1,11 +1,11 @@
 {{ if eq .chezmoi.os "android" }}#!/data/data/com.termux/files/usr/bin/fish{{ else }}#!/usr/bin/env fish{{ end }}
 
-# Deadlock install: Sqooky/OptimizationLock `gameinfo.gi`, optional `pakXX_dir.vpk` addons, and `video.txt` overrides.
+# Deadlock install: Sqooky/Sqooky-configs-or-Optimizationlock `gameinfo.gi`, `ConVars` overrides, `pakXX_dir.vpk` addons (raw VPK, `.zip`, or `.7z`), and `video.txt` overrides.
 #
 # Everything pinned under `deadlock:` in `.chezmoidata.yaml` is applied here:
 #
-# - `game/citadel/gameinfo.gi`, after saving Valve's stock copy once as `gameinfo.gi.vanilla`.
-# - `game/citadel/addons/pakXX_dir.vpk` for each addon, tracked in `.chezmoi-managed` so removed addons are cleaned up without touching manual mods.
+# - `game/citadel/gameinfo.gi`, after saving Valve's stock copy once as `gameinfo.gi.vanilla`, with `deadlock.convars` patched into its `ConVars` block.
+# - `game/citadel/addons/pakXX_dir.vpk` for each addon, tracked as `<vpk>\t<url>` in `.chezmoi-managed` so unchanged addons (like the 872 MiB texture downscaler) are not re-downloaded and removed addons are cleaned up without touching manual mods.
 # - `setting.<key>` values in Steam userdata's `1422450/local/cfg/video.txt`, patched in place so hardware IDs (`VendorID`, `DeviceID`) stay untouched.
 #
 # `game/citadel/cfg/autoexec.cfg` stays symlinked to `deadlock/autoexec.cfg` in this repo so edits there are live.
@@ -15,7 +15,7 @@ exit 0
 {{ end -}}
 
 set STEAM_ROOTS "$HOME/.local/share/Steam" "$HOME/.steam/steam"
-set -l BASE_URL "https://raw.githubusercontent.com/Sqooky/OptimizationLock/{{ .deadlock.commit }}"
+set -l BASE_URL "https://raw.githubusercontent.com/Sqooky/Sqooky-configs-or-Optimizationlock/{{ .deadlock.commit }}"
 
 function find_deadlock --description 'Print the Deadlock folder when installed, or fail when absent'
     for root in $STEAM_ROOTS
@@ -39,8 +39,8 @@ function fetch --description 'Download a URL atomically into a destination path,
     mv -f "$tmp" "$dest"
 end
 
-function encode_repo_path --description 'Percent-encode spaces in a GitHub repository path'
-    string replace -a ' ' '%20' -- $argv[1]
+function encode_repo_path --description 'Percent-encode spaces and apostrophes in a GitHub repository path'
+    string replace -a ' ' '%20' -- $argv[1] | string replace -a "'" '%27'
 end
 
 function patch_video_txt --description 'Update pinned setting.<key> values in a Deadlock video.txt without touching other lines'
@@ -55,6 +55,105 @@ function patch_video_txt --description 'Update pinned setting.<key> values in a 
         end
     end
     printf '%s\n' $content >"$file"
+end
+
+function patch_gameinfo_convars --description 'Set or insert pinned ConVars entries inside a Deadlock gameinfo.gi'
+    set -l file $argv[1]
+    set -l pairs $argv[2..]
+    if test (count $pairs) -eq 0
+        return 0
+    end
+    python3 -c '
+import pathlib, re, sys
+
+path = pathlib.Path(sys.argv[1])
+text = path.read_text(encoding="utf-8", errors="surrogateescape")
+newline = "\r\n" if "\r\n" in text else "\n"
+m = re.search(r"(^[ \t]*ConVars[ \t]*\r?\n[ \t]*\{[ \t]*\r?\n)", text, re.MULTILINE)
+if not m:
+    sys.exit("could not find ConVars block in gameinfo.gi")
+
+head, body = text[:m.end()], text[m.end():]
+inserts = []
+for pair in sys.argv[2:]:
+    key, val = pair.split("=", 1)
+    pat = re.compile(r"^([ \t]*\"?" + re.escape(key) + r"\"?[ \t]+)\"[^\"]*\"", re.MULTILINE)
+    if pat.search(body):
+        body = pat.sub(lambda match: match.group(1) + f"\"{val}\"", body, count=1)
+    else:
+        inserts.append(f"\t\t\"{key}\" \"{val}\"{newline}")
+
+path.write_text(head + "".join(inserts) + body, encoding="utf-8", errors="surrogateescape")
+' "$file" $pairs
+    or exit 1
+end
+
+function extract_7z --description 'Extract a .7z archive into a directory using 7zz, 7z, bsdtar, or Nix'
+    set -l archive $argv[1]
+    set -l dest $argv[2]
+    if command -q 7zz
+        7zz x -y -o"$dest" "$archive" >/dev/null
+    else if command -q 7z
+        7z x -y -o"$dest" "$archive" >/dev/null
+    else if command -q bsdtar
+        bsdtar -xf "$archive" -C "$dest"
+    else if command -q nix; and test -f /etc/nixos/flake.nix
+        # shortcut: uses nix run when 7zz is not on PATH; drop this branch if _7zz is added to systemPackages.
+        nix run --inputs-from /etc/nixos nixpkgs#_7zz -- x -y -o"$dest" "$archive" >/dev/null
+    else
+        echo "need 7zz, 7z, or bsdtar to extract $archive" >&2
+        return 1
+    end
+end
+
+function install_addon --description 'Download an addon (raw .vpk, .zip, or .7z) and place its .vpk into addons_dir'
+    set -l url $argv[1]
+    set -l dest $argv[2]
+    set -l staging (dirname "$dest")"/.staging.$fish_pid"
+    rm -rf "$staging"
+    mkdir -p "$staging"
+
+    fetch "$url" "$staging/download"
+    set -l magic (python3 -c 'import sys; print(open(sys.argv[1], "rb").read(6).hex())' "$staging/download")
+
+    if string match -q '3412aa55*' "$magic"
+        mv -f "$staging/download" "$dest"
+    else if string match -q '504b0304*' "$magic"
+        if not python3 -c '
+import pathlib, shutil, sys, zipfile
+
+archive, dest = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+with zipfile.ZipFile(archive) as zf:
+    vpks = [n for n in zf.namelist() if n.lower().endswith(".vpk") and not n.endswith("/")]
+    if len(vpks) != 1:
+        sys.exit(f"expected 1 .vpk in {archive.name}, found {len(vpks)}: {vpks}")
+    with zf.open(vpks[0]) as src, open(dest, "wb") as out:
+        shutil.copyfileobj(src, out)
+' "$staging/download" "$staging/out.vpk"
+            rm -rf "$staging"
+            exit 1
+        end
+        mv -f "$staging/out.vpk" "$dest"
+    else if string match -q 377abcaf271c "$magic"
+        mkdir -p "$staging/extract"
+        if not extract_7z "$staging/download" "$staging/extract"
+            rm -rf "$staging"
+            exit 1
+        end
+        set -l vpks (find "$staging/extract" -type f -iname '*.vpk')
+        if test (count $vpks) -ne 1
+            echo "expected 1 .vpk in $url, found "(count $vpks) >&2
+            rm -rf "$staging"
+            exit 1
+        end
+        mv -f "$vpks[1]" "$dest"
+    else
+        echo "unexpected file format ($magic) from $url" >&2
+        rm -rf "$staging"
+        exit 1
+    end
+
+    rm -rf "$staging"
 end
 
 # Patch any existing userdata video.txt even before game files are installed.
@@ -94,21 +193,42 @@ end
 echo "Installing OptimizationLock ({{ .deadlock.preset }})…"
 set -l preset_path (encode_repo_path "{{ .deadlock.preset }}")
 fetch "$BASE_URL/$preset_path" "$citadel/gameinfo.gi"
+patch_gameinfo_convars "$citadel/gameinfo.gi"{{ range $key, $val := .deadlock.convars }} "{{ $key }}={{ $val }}"{{ end }}
 
 mkdir -p "$addons_dir"
+set -l old_entries
 if test -f "$manifest"
-    for old_vpk in (cat "$manifest")
+    set old_entries (cat "$manifest")
+end
+
+set -l managed_names
+set -l managed_entries
+{{ range $vpk, $source := .deadlock.addons -}}
+set -l addon_source "{{ $source }}"
+set -l addon_url
+if string match -rq '^https?://' "$addon_source"
+    set addon_url "$addon_source"
+else
+    set addon_url "$BASE_URL/"(encode_repo_path "$addon_source")
+end
+set -l entry (printf '%s\t%s' "{{ $vpk }}" "$addon_url")
+if test -f "$addons_dir/{{ $vpk }}"; and contains -- "$entry" $old_entries
+    echo "Keeping addon {{ $vpk }} (unchanged)"
+else
+    echo "Installing addon {{ $vpk }}…"
+    install_addon "$addon_url" "$addons_dir/{{ $vpk }}"
+end
+set -a managed_names "{{ $vpk }}"
+set -a managed_entries "$entry"
+{{ end -}}
+
+for old_entry in $old_entries
+    set -l old_vpk (string split -m 1 \t -- "$old_entry")[1]
+    if test -n "$old_vpk"; and not contains -- "$old_vpk" $managed_names
+        echo "Removing old addon $old_vpk…"
         rm -f "$addons_dir/$old_vpk"
     end
 end
 
-set -l managed
-{{ range $vpk, $repo_path := .deadlock.addons -}}
-echo "Installing addon {{ $vpk }}…"
-set -l addon_path (encode_repo_path "{{ $repo_path }}")
-fetch "$BASE_URL/$addon_path" "$addons_dir/{{ $vpk }}"
-set -a managed "{{ $vpk }}"
-{{ end -}}
-
-printf '%s\n' $managed >"$manifest"
+printf '%s\n' $managed_entries >"$manifest"
 echo "Deadlock is set up"
