@@ -1,0 +1,21 @@
+{
+  "extractor": {
+    "pixiv": {
+      "directory": ["pixiv", "{user[id]}"],
+      "ugoira": true,
+      "postprocessors": ["ugoira-conv-lossless"],
+      "refresh-token": {{ (bitwardenSecrets .bitwarden.gallery_dl_pixiv_refresh_token_id).value | toJson }}
+    },
+    "tumblr": {
+      "api-key": {{ (bitwardenSecrets .bitwarden.gallery_dl_tumblr_api_key_id).value | toJson }},
+      "api-secret": {{ (bitwardenSecrets .bitwarden.gallery_dl_tumblr_api_secret_id).value | toJson }}
+    }
+  },
+  "postprocessor": {
+    "ugoira-conv-lossless": {
+      "name": "ugoira",
+      "ffmpeg-args": ["-c:v", "libvpx-vp9", "-lossless", "1", "-pix_fmt", "yuv420p"],
+      "ffmpeg-twopass": false
+    }
+  }
+}
