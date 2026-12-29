@@ -1,6 +1,5 @@
 {{ if eq .chezmoi.os "android" }}#!/data/data/com.termux/files/usr/bin/fish{{ else }}#!/usr/bin/env fish{{ end }}
 
-{{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "android") }}
 # This hash ensures the script re-runs if your Bitwarden secrets change
 # secrets_hash: {{ (bitwardenSecrets .bitwarden.gdrive_client_id_id).value | sha256sum }}
 
@@ -19,8 +18,9 @@ mkdir -p ~/.config/rclone
 # 1. Update the Google Drive remote's credentials, keeping its token. This never
 #    starts a browser login (--non-interactive); if the remote has no token yet,
 #    run `rclone config reconnect Drive:` once by hand.
-if not rclone config update Drive client_id '{{ (bitwardenSecrets .bitwarden.gdrive_client_id_id).value }}' client_secret '{{ (bitwardenSecrets .bitwarden.gdrive_client_secret_id).value }}' --non-interactive --no-output
-    echo "Drive: not updated (no token yet?). Run: rclone config reconnect Drive:"
+if not rclone config update Drive client_id '{{ (bitwardenSecrets .bitwarden.gdrive_client_id_id).value }}' client_secret '{{ (bitwardenSecrets .bitwarden.gdrive_client_secret_id).value }}' --non-interactive --no-output 2>/dev/null
+    rclone config create Drive drive client_id '{{ (bitwardenSecrets .bitwarden.gdrive_client_id_id).value }}' client_secret '{{ (bitwardenSecrets .bitwarden.gdrive_client_secret_id).value }}' --non-interactive --no-output >/dev/null
+    echo "Drive: created without token. Run: rclone config reconnect Drive:"
 end
 
 # 2. Configure the static HTTP remotes: update if they exist, otherwise create.
@@ -46,8 +46,3 @@ rclone config create dufs webdav \
     --obscure --no-output
 
 echo "Rclone configuration successfully synced!"
-{{ else }}
-# On NixOS the rclone config is managed declaratively via sops
-# (nixos repo: storage.nix / rclone-secrets.yaml).
-echo "rclone config is managed via sops on this machine"
-{{ end }}
